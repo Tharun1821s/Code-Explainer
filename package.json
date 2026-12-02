@@ -1,0 +1,19 @@
+{
+  "name": "mern-code-explainer",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "client",
+    "server"
+  ],
+  "scripts": {
+    "install-all": "npm install && npm run install-client && npm run install-server",
+    "install-client": "npm --workspace client install",
+    "install-server": "npm --workspace server install",
+    "dev": "concurrently \"npm run dev --workspace server\" \"npm run dev --workspace client\"",
+    "start": "npm --workspace server start"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}

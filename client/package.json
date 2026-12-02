@@ -1,0 +1,10 @@
+{
+  "name": "client",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "npx serve -s . -l 3000",
+    "build": "echo \"No build step for static client\""
+  },
+  "dependencies": {}
+}

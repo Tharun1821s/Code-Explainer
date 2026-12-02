@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Code Explainer</title>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script crossorigin src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 2rem; }
+    textarea { width: 100%; height: 200px; }
+    pre { background:#f4f4f4; padding:1rem; overflow:auto; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="text/babel">
+    const { useState } = React;
+
+    function App() {
+      const [code, setCode] = useState('');
+      const [language, setLanguage] = useState('');
+      const [explanation, setExplanation] = useState('');
+      const [loading, setLoading] = useState(false);
+      const [error, setError] = useState('');
+
+      const handleSubmit = async () => {
+        if (!code.trim()) {
+          setError('Please paste some code first.');
+          return;
+        }
+        setLoading(true);
+        setError('');
+        setExplanation('');
+        try {
+          const res = await fetch('http://localhost:5000/api/explain', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ code, language: language || undefined })
+          });
+          const text = await res.text();
+          let data = {};
+          try {
+            data = JSON.parse(text);
+          } catch (_) {
+            throw new Error(text || `Server returned status ${res.status}`);
+          }
+          if (!res.ok) throw new Error(data.error || 'Server error');
+          setExplanation(data.explanation);
+        } catch (e) {
+          setError(e.message || 'Failed to connect to the backend server.');
+        } finally {
+          setLoading(false);
+        }
+      };
+
+      return (
+        <div>
+          <h1>AI Code Explainer</h1>
+          <textarea value={code} onChange={e => setCode(e.target.value)} placeholder="Paste your code here..." />
+          <br />
+          <select value={language} onChange={e => setLanguage(e.target.value)}>
+            <option value="">Auto‑detect</option>
+            <option value="Java">Java</option>
+            <option value="Python">Python</option>
+            <option value="C/C++">C/C++</option>
+          </select>
+          <br />
+          <button onClick={handleSubmit} disabled={loading}>Explain</button>
+          {loading && <p>Loading...</p>}
+          {error && <p style={{color:'red'}}>Error: {error}</p>}
+          {explanation && (
+            <div>
+              <h2>Explanation</h2>
+              <pre>{explanation}</pre>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>
