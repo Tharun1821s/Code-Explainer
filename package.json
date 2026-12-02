@@ -11,6 +11,7 @@
     "install-client": "npm --workspace client install",
     "install-server": "npm --workspace server install",
     "dev": "concurrently \"npm run dev --workspace server\" \"npm run dev --workspace client\"",
+    "build": "npm --workspace client run build",
     "start": "npm --workspace server start"
   },
   "devDependencies": {
